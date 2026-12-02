@@ -1,8 +1,8 @@
 # Vattenfall Nederland
 
-Contrat dynamique + consommation
+Dynamic electricity prices and contract costs for a Vattenfall dynamic contract in the Netherlands (cloud, `NL`).
 
-_Intégration Vattenfall Nederland pour Gladys Assistant._
+_Prix dynamiques de l'électricité et coût du contrat Vattenfall aux Pays-Bas._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

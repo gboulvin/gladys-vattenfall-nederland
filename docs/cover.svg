@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2a6f"/>
+      <stop offset="1" stop-color="#1a4fc4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- Price curve: bars of a dynamic hourly tariff, cheap hours in yellow -->
+  <g transform="translate(100 150)">
+    <rect x="0" y="120" width="40" height="110" rx="6" fill="#ffd400"/>
+    <rect x="60" y="100" width="40" height="130" rx="6" fill="#ffd400"/>
+    <rect x="120" y="140" width="40" height="90" rx="6" fill="#ffd400"/>
+    <rect x="180" y="70" width="40" height="160" rx="6" fill="#ffffff" opacity="0.85"/>
+    <rect x="240" y="20" width="40" height="210" rx="6" fill="#ffffff" opacity="0.85"/>
+    <rect x="300" y="0" width="40" height="230" rx="6" fill="#ffffff" opacity="0.85"/>
+    <rect x="360" y="50" width="40" height="180" rx="6" fill="#ffffff" opacity="0.85"/>
+    <rect x="420" y="110" width="40" height="120" rx="6" fill="#ffd400"/>
+    <rect x="480" y="130" width="40" height="100" rx="6" fill="#ffd400"/>
+    <rect x="540" y="90" width="40" height="140" rx="6" fill="#ffffff" opacity="0.85"/>
+    <rect x="-10" y="238" width="600" height="6" rx="3" fill="#ffffff" opacity="0.5"/>
+  </g>
+  <!-- Lightning bolt -->
+  <path d="M640 60 L590 135 H625 L605 200 L670 118 H632 Z" fill="#ffd400"/>
+  <text x="100" y="95" font-family="DejaVu Sans, Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Vattenfall</text>
+  <text x="100" y="140" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" fill="#ffd400">Nederland</text>
+  <text x="100" y="470" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" opacity="0.9">Dynamic prices · Contract costs</text>
+</svg>
