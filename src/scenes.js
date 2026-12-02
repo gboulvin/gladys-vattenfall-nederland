@@ -1,41 +1,57 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions: operations a scene author places in a scene.
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// Each one is declared in the manifest `scene_actions` field (key, label,
+// `fields`, scalar `outputs`) and handled here, keyed by that same `key`;
+// index.js registers every entry with `gladys.onSceneAction(key, ...)`.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
+// The scene TRIGGER `price_level_changed` is fired by src/devices/dynamicTariff.js.
 //
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Rules: `fields` arrive RESOLVED (variables substituted, defaults applied);
+// resolve an object of the declared `outputs` (scalars only); throwing fails
+// THIS action only; an action is never a condition, the scene author gates on
+// the outputs; never fire a scene event as a consequence of an action.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { cheapestWindow, currentPrice, formatTime, loadPrices, priceStore } from './prices.js';
+import { publishPriceStates } from './devices/dynamicTariff.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  // Reload the prices now and republish the states.
+  async refresh_prices(gladys, { config }) {
+    logger.info('Scene action refresh_prices');
+    await loadPrices(Date.now(), { force: true });
+    await publishPriceStates(gladys, config).catch((err) =>
+      // The device may not be created: the outputs still answer the scene.
+      logger.warn(`States not published: ${err.message}`),
+    );
+    const current = currentPrice(config);
+    return { current_price: current?.price ?? null, level: current?.level ?? 'unknown' };
+  },
+
+  // Find the cheapest run of consecutive hours in the prices known today and
+  // tomorrow, to start a dishwasher or a car charge.
+  async find_cheapest_window(gladys, { fields, config }) {
+    logger.info(`Scene action find_cheapest_window <- ${fields.hours} h`);
+    const hours = Number(fields.hours);
+    if (!Number.isFinite(hours) || hours < 0.25 || hours > 12) {
+      throw new Error('hours must be between 0.25 and 12');
+    }
+    await loadPrices();
+    const now = Date.now();
+    const window = cheapestWindow(priceStore.consumerSlots(config, now), hours, now);
+    if (!window) {
+      return { found: false };
+    }
+    return {
+      found: true,
+      start_time: formatTime(window.start),
+      end_time: formatTime(window.end),
+      starts_in_minutes: Math.max(0, Math.round((window.start - now) / 60_000)),
+      average_price: Number(window.average.toFixed(5)),
+    };
   },
 };
