@@ -49,9 +49,13 @@ export function resetLevelMemory() {
   lastLevel = null;
 }
 
+// Intl formatters hold native memory the GC does not see: build it once and
+// reuse it rather than creating one at every call.
+const AMSTERDAM_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' });
+
 /** Average consumer price of the Amsterdam day containing `now`, or `null`. */
 function averageToday(config, now) {
-  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' });
+  const day = AMSTERDAM_DAY;
   const today = day.format(now);
   const prices = [...priceStore.slots.entries()]
     .filter(([start]) => day.format(start) === today)

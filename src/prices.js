@@ -81,14 +81,18 @@ export function cheapestWindow(slots, hours, fromMs) {
   return best;
 }
 
+// Intl formatters hold native memory the GC does not see: build it once and
+// reuse it rather than creating one at every call.
+const AMSTERDAM_TIME = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Amsterdam',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 /** `HH:MM` on the Amsterdam clock, what the user reads on a Dutch bill. */
 export function formatTime(ms) {
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Amsterdam',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(new Date(ms));
+  return AMSTERDAM_TIME.format(new Date(ms));
 }
 
 /** Price store: the market slots already known, fetched on demand. */
